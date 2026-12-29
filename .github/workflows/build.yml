@@ -1,0 +1,23 @@
+name: build
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+      - run: unzip -o lumores-src.zip
+      - run: gradle build --no-daemon
+        working-directory: lumores
+      - name: Publish jar to Releases
+        run: gh release create "build-${{ github.run_number }}" lumores/build/libs/*.jar --title "Lumina Ores ${{ github.run_number }}" --notes "Minecraft 1.20.1 Fabric"
+        env:
+          GH_TOKEN: ${{ github.token }}
